@@ -1,12 +1,15 @@
 package com.example.moli_be.user.entity;
 
-import lombok.Data;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.List;
+import com.example.moli_be.domain.entity.User;
+
+import lombok.Data;
 
 @Data
 public class CustomUserDetails implements UserDetails {
@@ -24,12 +27,12 @@ public class CustomUserDetails implements UserDetails {
     
     @Override
     public String getPassword() {
-        return user.getPassword();
+        return user.getPasswordDigest();
     }
     
     @Override
     public String getUsername() {
-        return user.getUsername();
+        return user.getEmail() != null ? user.getEmail() : user.getPhone();
     }
     
     @Override

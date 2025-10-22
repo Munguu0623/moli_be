@@ -1,17 +1,27 @@
-package com.example.moli_be.user.entity;
-
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
+package com.example.moli_be.domain.entity;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "users")
@@ -22,27 +32,36 @@ import java.util.List;
 public class User implements UserDetails {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
     
-    @Column(unique = true, nullable = false)
-    private String username;
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
     
-    @Column(nullable = false)
-    private String password;
-    
-    @Column(unique = true, nullable = false)
+    @Column(unique = true)
     private String email;
     
-    @Column(name = "first_name")
-    private String firstName;
+    @Column(unique = true)
+    private String phone;
     
-    @Column(name = "last_name")
-    private String lastName;
+    @Column(name = "password_digest")
+    private String passwordDigest;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+    
+    @Column
+    private String locale;
+    
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+    
+    @Column(name = "tos_version")
+    private String tosVersion;
+    
+    @Column(name = "tos_accepted_at")
+    private LocalDateTime tosAcceptedAt;
     
     @Column(name = "is_active")
     @Builder.Default
@@ -75,6 +94,16 @@ public class User implements UserDetails {
     }
     
     @Override
+    public String getUsername() {
+        return email != null ? email : phone;
+    }
+    
+    @Override
+    public String getPassword() {
+        return passwordDigest;
+    }
+    
+    @Override
     public boolean isAccountNonExpired() {
         return true;
     }
@@ -97,5 +126,9 @@ public class User implements UserDetails {
     @PreUpdate
     public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+    
+    public enum Role {
+        STUDENT, EXPERT, ADMIN
     }
 }
